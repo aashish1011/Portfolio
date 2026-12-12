@@ -1,24 +1,268 @@
+{% macro field(name, label, value='', placeholder='', required=false, wide=false, hint='') %}
+<label class="{{ 'wide' if wide }}"><span>{{ label }}</span>
+  <input name="{{ name }}" value="{{ value or '' }}" placeholder="{{ placeholder }}"{% if required %} required{% endif %}>
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro area(name, label, value='', placeholder='', hint='') %}
+<label class="wide"><span>{{ label }}</span>
+  <textarea name="{{ name }}" placeholder="{{ placeholder }}">{{ value or '' }}</textarea>
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro skill_fields(item) %}
+{{ field('title', 'Name', item.title, 'e.g. Data analysis', required=true) }}
+<label><span>Group</span>
+  <select name="category">
+    <option value="">No group</option>
+    {% set groups = ['Languages', 'Data/ML', 'Web', 'Tools'] %}
+    {% if item.category and item.category not in groups %}<option selected>{{ item.category }}</option>{% endif %}
+    {% for group in groups %}<option{% if item.category == group %} selected{% endif %}>{{ group }}</option>{% endfor %}
+  </select>
+</label>
+{{ field('image', 'Icon URL', item.image, '/static/images/python.svg', wide=true, hint='Optional. Without an icon the card shows the first two letters.') }}
+{{ area('description', 'Description', item.description, 'A short, useful description') }}
+{% endmacro %}
+
+{% macro project_fields(item) %}
+<h4 class="wide">Card</h4>
+{{ field('title', 'Project name', item.title, 'e.g. World Hotel', required=true) }}
+{{ field('label', 'Label', item.label, 'Web development') }}
+{{ field('summary', 'Short card summary', item.summary, 'Shown on the card instead of the description', wide=true) }}
+{{ area('description', 'Description', item.description, 'What did you build?') }}
+{{ field('tech', 'Tech stack', item.tech, 'Flask, Python, JavaScript', wide=true, hint='Separate with commas.') }}
+<h4 class="wide">Links and images</h4>
+{{ field('link', 'Live demo link', item.link, 'https://…') }}
+{{ field('github', 'GitHub link', item.github, 'https://github.com/…') }}
+{{ field('screenshot', 'Cover screenshot URL', item.screenshot, 'https://…', wide=true) }}
+{{ area('screenshots', 'More screenshot URLs', item.screenshots, '', hint='One per line.') }}
+<h4 class="wide">Case study</h4>
+{{ area('problem', 'The problem', item.problem) }}
+{{ area('role', 'Your role', item.role) }}
+{{ area('learned', 'What you learned', item.learned) }}
+{% endmacro %}
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% if login %}Sign in{% else %}Dashboard{% endif %} · Portfolio Admin</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if login or error %}Sign in{% else %}Dashboard{% endif %} · Portfolio Admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
-:root{--ink:#101114;--paper:#f4f3ef;--card:#fff;--lime:#d7ff5f;--line:#deddd7;--muted:#686b72;--danger:#a84444;--shadow:0 14px 36px #1011140d}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px Arial,sans-serif}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.top{background:var(--ink);color:#fff;padding:18px 0}.top .wrap{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:-.05em;font-size:18px}.brand span{color:var(--lime)}.top a{color:var(--lime);text-decoration:none;font-size:12px;border:1px solid #ffffff33;padding:9px 12px}.top a:hover{background:#fff1}main{padding:48px 0 88px}.eyebrow{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 10px}h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.09em;line-height:.95;margin:0 0 14px}h2{font-size:22px;letter-spacing:-.05em;margin:0}.intro{color:var(--muted);line-height:1.6;margin:0;max-width:620px}.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}.public-link{color:var(--ink);font-size:12px;white-space:nowrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:36px}.stat{background:var(--ink);color:#fff;padding:18px 20px;min-height:100px}.stat b{display:block;font-size:34px;letter-spacing:-.07em;color:var(--lime);margin-bottom:7px}.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#b4b5b9}.panel{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);padding:26px;margin-top:18px}.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:21px}.panel-head p{font-size:12px;color:var(--muted);margin:0}.items{display:grid;gap:10px}.item{border:1px solid var(--line);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}.item:hover{border-color:#a9aa9f}.item strong{display:block;font-size:15px;margin-bottom:5px}.item small{display:block;color:var(--muted);line-height:1.5;max-width:680px}.item-meta{color:var(--muted);font-size:11px;margin-top:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}.button,.remove{font:inherit;font-size:12px;padding:10px 13px;cursor:pointer;border:1px solid var(--line);background:var(--paper);color:var(--ink)}.button:hover{border-color:var(--ink)}.remove{color:var(--danger)}.remove:hover{border-color:var(--danger);background:#fff7f7}.add{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}.add h3{font-size:15px;margin:0 0 15px}.add-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.wide{grid-column:1/-1}label{display:block;color:var(--muted);font-size:10px;margin:0 0 7px;text-transform:uppercase;letter-spacing:.1em}input,textarea,select{width:100%;border:1px solid var(--line);background:var(--paper);padding:12px;font:14px Arial;color:var(--ink);outline:none}input:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px #d7ff5f66}textarea{min-height:82px;resize:vertical}.save{background:var(--ink);border:0;color:#fff;padding:12px 16px;font:inherit;font-size:12px;cursor:pointer}.save:hover{background:#34363b}.upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.upload input{max-width:410px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.login{max-width:460px;margin:12vh auto}.login .panel{padding:34px}.login h1{font-size:46px}.login form{display:grid;gap:12px;margin-top:25px}.login-note{color:var(--muted);line-height:1.6}.error{color:var(--danger);background:#fff3f3;border-left:3px solid var(--danger);padding:10px 12px}.empty{border:1px dashed var(--line);padding:22px;color:var(--muted);text-align:center;font-size:13px}@media(max-width:700px){.wrap{width:min(100% - 28px,1120px)}main{padding-top:32px}.hero{display:block}.public-link{display:inline-block;margin-top:18px}.stats{gap:8px}.stat{padding:14px 12px;min-height:85px}.stat b{font-size:27px}.stat span{font-size:9px}.panel{padding:18px}.item{grid-template-columns:1fr}.actions{justify-content:start}.add-grid{grid-template-columns:1fr}.wide{grid-column:auto}.upload{align-items:stretch;display:grid}.upload input{max-width:none}.top .wrap{align-items:flex-start}}
+:root{--ink:#111411;--paper:#f4f4ec;--card:#fdfdf9;--lime:#d3fa62;--olive:#5f7d1d;--line:#dcddd2;--muted:#5a6158;--danger:#a53434}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 14px/1.55 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p{margin:0}
+h1,h2{font-weight:800;letter-spacing:-.04em;line-height:1.1}
+h1{font-size:clamp(30px,4vw,42px)}h2{font-size:22px}
+:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.muted,small{color:var(--muted)}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.05em}.brand span{color:var(--olive)}
 
-:root{--paper:#f4f4ec;--card:#fdfdf9;--lime:#d3fa62;--line:#dcddd2;--muted:#5a6158;--ink:#111411;--shadow:0 24px 50px -32px #11141140}
-body{font:500 14px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-weight:800;letter-spacing:-.045em}h1{font-size:clamp(38px,6vw,60px)}
-.top{background:var(--ink);position:sticky;top:0;z-index:5}.top a{border-radius:999px;padding:9px 18px}
-.panel{border-radius:24px}.stat{border-radius:20px}.item{border-radius:16px;background:#fff}.item:hover{border-color:var(--ink)}
-.button,.remove,.save{border-radius:999px;font-weight:700}.button,.remove{padding:9px 16px}.save{padding:12px 22px}.save:hover{background:var(--lime);color:var(--ink)}
-input,textarea,select{border-radius:12px;background:#fff;font:14px Manrope,system-ui,sans-serif}
-input:focus,textarea:focus,select:focus{border-color:var(--ink);box-shadow:0 0 0 3px #d3fa6280}
-.login .brand span{color:#5f7d1d}.empty{border-radius:16px}.error{border-radius:10px}.login .panel{border-radius:28px}.login .save{width:100%;margin-top:6px}
-:focus-visible{outline:2px solid #5f7d1d;outline-offset:2px}.top :focus-visible{outline-color:var(--lime)}
-@media(max-width:700px){.hero h1{font-size:clamp(40px,13vw,56px)}.stats{grid-template-columns:1fr}.stat{min-height:0;display:flex;align-items:center;gap:14px}.stat b{margin:0;min-width:34px}.panel-head{display:block}.panel-head p{margin-top:6px}}
-@media(max-width:380px){.wrap{width:calc(100% - 22px)}.panel{padding:14px}}
-</style></head><body>
-{% if login %}<main class="login wrap"><div class="panel"><div class="brand">AKT <span>/ ADMIN</span></div><p class="eyebrow" style="margin-top:42px">Private workspace</p><h1>Welcome back.</h1><p class="login-note">Sign in to manage the content that appears on your portfolio.</p>{% if error %}<p class="error">{{ error }}</p>{% endif %}<form method="post"><div><label for="username">Admin username</label><input id="username" name="username" autocomplete="username" required></div><div><label for="password">Admin password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div><button class="save" type="submit">Open dashboard →</button></form></div></main>
-{% else %}<header class="top"><div class="wrap"><div class="brand">AKT <span>/ ADMIN</span></div><a href="/admin/logout">Log out</a></div></header><main class="wrap"><div class="hero"><div><p class="eyebrow">Content control</p><h1>Portfolio dashboard</h1><p class="intro">Keep your public portfolio current. Update content here and see the changes on the live site right away.</p></div><a class="public-link" href="/" target="_blank" rel="noreferrer">View live portfolio ↗</a></div><div class="stats"><div class="stat"><b>{{ content.skills|length }}</b><span>Skills listed</span></div><div class="stat"><b>{{ content.projects|length }}</b><span>Projects listed</span></div><div class="stat"><b>1</b><span>Resume slot</span></div></div>
-<section class="panel"><div class="panel-head"><h2>Skills</h2><p>Capabilities shown on your portfolio</p></div><div class="items">{% for item in content.skills %}<div class="item"><div><strong>{{ item.title }}</strong><small>{{ item.description or 'No description yet.' }}</small>{% if item.image %}<div class="item-meta">Image attached</div>{% endif %}</div><div class="actions"><a class="button" href="#edit-skill-{{ loop.index0 }}">Edit</a><form method="post" action="/admin/content/skills/{{ loop.index0 }}/delete" onsubmit="return confirm('Remove this skill?')"><button class="remove" type="submit">Remove</button></form></div></div><form id="edit-skill-{{ loop.index0 }}" class="add-grid" method="post" action="/admin/content/skills/{{ loop.index0 }}/edit" style="display:none"><div><label>Name</label><input name="title" value="{{ item.title }}" required></div><div><label>Image URL</label><input name="image" value="{{ item.image }}"></div><div class="wide"><label>Description</label><textarea name="description">{{ item.description }}</textarea></div><div><label>Skill group</label><select name="category"><option value="">Auto group</option>{% for group in ["Languages", "Data/ML", "Web", "Tools"] %}<option value="{{ group }}"{% if item.category == group %} selected{% endif %}>{{ group }}</option>{% endfor %}</select></div><div class="wide"><button class="save">Save changes</button></div></form>{% else %}<div class="empty">No skills yet. Add your first capability below.</div>{% endfor %}</div><div class="add"><h3>Add a skill</h3><form class="add-grid" method="post" action="/admin/content/skills/add"><div><label>Name</label><input name="title" placeholder="e.g. Data analysis" required></div><div><label>Image URL (optional)</label><input name="image" placeholder="https://..."></div><div><label>Skill group</label><select name="category"><option value="">Auto group</option>{% for group in ["Languages", "Data/ML", "Web", "Tools"] %}<option value="{{ group }}">{{ group }}</option>{% endfor %}</select></div><div class="wide"><label>Description</label><textarea name="description" placeholder="A short, useful description"></textarea></div><div class="wide"><button class="save">Add skill</button></div></form></div></section>
-<section class="panel"><div class="panel-head"><h2>Projects</h2><p>Selected work shown on your portfolio</p></div><div class="items">{% for item in content.projects %}<div class="item"><div><strong>{{ item.title }}</strong><small>{{ item.description or 'No description yet.' }}</small><div class="item-meta">{{ item.label or 'Project' }}{% if item.link %} · Link attached{% endif %}</div></div><div class="actions"><a class="button" href="#edit-project-{{ loop.index0 }}">Edit</a><form method="post" action="/admin/content/projects/{{ loop.index0 }}/delete" onsubmit="return confirm('Remove this project?')"><button class="remove" type="submit">Remove</button></form></div></div><form id="edit-project-{{ loop.index0 }}" class="add-grid" method="post" action="/admin/content/projects/{{ loop.index0 }}/edit" style="display:none"><div><label>Project name</label><input name="title" value="{{ item.title }}" required></div><div><label>Label</label><input name="label" value="{{ item.label }}"></div><div><label>Image URL</label><input name="image" value="{{ item.image }}"></div><div><label>Project link</label><input name="link" type="url" value="{{ item.link }}"></div><div class="wide"><label>Real project screenshot URL</label><input name="screenshot" value="{{ item.screenshot or '' }}"></div><div class="wide"><label>Description</label><textarea name="description">{{ item.description }}</textarea></div><div class="wide"><label>Short card summary</label><input name="summary" value="{{ item.summary or "" }}"></div><div class="wide"><label>GitHub URL</label><input name="github" value="{{ item.github or "" }}"></div><div class="wide"><label>Tech stack (comma separated)</label><input name="tech" value="{{ item.tech or "" }}"></div><div class="wide"><label>Problem</label><textarea name="problem">{{ item.problem or "" }}</textarea></div><div class="wide"><label>Your role</label><textarea name="role">{{ item.role or "" }}</textarea></div><div class="wide"><label>What you learned</label><textarea name="learned">{{ item.learned or "" }}</textarea></div><div class="wide"><label>Additional screenshot URLs (one per line)</label><textarea name="screenshots">{{ item.screenshots or "" }}</textarea></div><div class="wide"><button class="save">Save changes</button></div></form>{% else %}<div class="empty">No projects yet. Add your first project below.</div>{% endfor %}</div><div class="add"><h3>Add a project</h3><form class="add-grid" method="post" action="/admin/content/projects/add"><div><label>Project name</label><input name="title" placeholder="e.g. World Hotel" required></div><div><label>Label</label><input name="label" placeholder="PROJECT · NEW"></div><div><label>Image URL (optional)</label><input name="image" placeholder="https://..."></div><div><label>Project link (optional)</label><input name="link" type="url" placeholder="https://..."></div><div class="wide"><label>Real project screenshot URL</label><input name="screenshot" placeholder="https://..."></div><div class="wide"><label>Description</label><textarea name="description" placeholder="What did you build?"></textarea></div><div class="wide"><label>Short card summary</label><input name="summary"></div><div class="wide"><label>GitHub URL</label><input name="github"></div><div class="wide"><label>Tech stack (comma separated)</label><input name="tech"></div><div class="wide"><label>Problem</label><textarea name="problem"></textarea></div><div class="wide"><label>Your role</label><textarea name="role"></textarea></div><div class="wide"><label>What you learned</label><textarea name="learned"></textarea></div><div class="wide"><label>Additional screenshot URLs (one per line)</label><textarea name="screenshots"></textarea></div><div class="wide"><button class="save">Add project</button></div></form></div></section>
-<section class="panel"><div class="panel-head"><h2>Resume PDF</h2><p>One active PDF at a time</p></div><p class="hint">Upload a new PDF to replace the resume currently shown at <a href="/resume" target="_blank" rel="noreferrer">/resume ↗</a>. PDF files up to 4 MB.</p><form class="upload" method="post" action="/admin/resume-upload" enctype="multipart/form-data"><input type="file" name="resume_image" accept=".pdf,application/pdf" required><button class="save">Upload resume</button></form></section></main>{% endif %}<script>document.querySelectorAll('a[href^="#edit-"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const form=document.querySelector(link.getAttribute('href'));if(form)form.style.display=form.style.display==='none'?'grid':'none'}));</script></body></html>
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:32px;padding:28px 18px;background:var(--ink);color:#fff}
+.side .brand{padding-inline:12px}.side .brand span{color:var(--lime)}
+.side :focus-visible{outline-color:var(--lime)}
+.side nav{display:grid;gap:4px}
+.side nav a,.side-foot a{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;font-weight:700}
+.side nav a:hover,.side-foot a:hover{background:#ffffff14}
+.side nav b{color:var(--lime)}
+.side-foot{display:grid;gap:4px;margin-top:auto;border-top:1px solid #ffffff22;padding-top:14px}
+main{width:100%;max-width:960px;margin:0 auto;padding:40px 32px 96px}
+.page-head{margin-bottom:32px}.page-head p{margin-top:8px}
+
+.panel{margin-bottom:24px;padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.items{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:16px;background:#fff}
+.item[open]{border-color:var(--ink)}
+summary{list-style:none;cursor:pointer;user-select:none}
+summary::-webkit-details-marker{display:none}
+.item>summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 14px;border-radius:16px}
+.thumb{display:grid;place-items:center;width:44px;height:44px;overflow:hidden;border-radius:12px;background:#eef0e6;font-weight:800}
+.thumb img{width:100%;height:100%;object-fit:cover}.thumb.icon img{object-fit:contain;padding:9px}
+.item strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}
+.tags em{padding:1px 8px;border-radius:999px;background:#fdf0d5;color:#7a5200;font-style:normal;font-weight:700}
+.toggle{padding:7px 16px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700}
+.toggle::before{content:'Edit'}.item[open] .toggle::before{content:'Close'}
+.item>summary:hover .toggle{border-color:var(--ink)}
+.item-body{padding:4px 14px 16px;border-top:1px solid var(--line)}
+
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:14px}
+.wide{grid-column:1/-1}
+.fields h4{margin-top:10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:14px}
+label{display:grid;align-content:start;gap:6px}
+label>span{font-size:12px;font-weight:700}
+label small{font-size:12px}
+input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 14px Manrope,system-ui,sans-serif}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px #d3fa6299}
+textarea{min-height:88px;resize:vertical}
+
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 20px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}.btn.ghost:hover{border-color:var(--ink)}
+.btn.danger{background:transparent;border-color:transparent;color:var(--danger)}.btn.danger:hover{background:#fdeeee;border-color:var(--danger)}
+.add{margin-top:14px}
+.add>summary{padding:13px;border:1px dashed #b4b8a8;border-radius:16px;text-align:center;font-weight:700}
+.add>summary:hover{border-color:var(--ink);background:#fff}
+.add[open]>summary{margin-bottom:4px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.current{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:14px 16px;border-radius:16px;background:#eef0e6}
+.upload{display:flex;flex-wrap:wrap;gap:12px}.upload input{flex:1;min-width:220px}
+
+.login{display:grid;place-items:center;min-height:100vh;padding:20px}
+.login .panel{width:min(440px,100%);padding:36px;margin:0}
+.login h1{margin:32px 0 8px}
+.login form{display:grid;gap:14px;margin-top:24px}
+.error{margin-top:18px;padding:10px 14px;border-radius:12px;background:#fdeeee;color:var(--danger)}
+
+@media(max-width:760px){
+  .shell{display:block}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:14px}
+  .side .brand{margin-right:auto;padding:0}
+  .side-foot{display:flex;margin:0;padding:0;border:0;font-size:12px}
+  .side nav{display:flex;width:100%;overflow-x:auto}.side nav a{flex:1;justify-content:center;white-space:nowrap}
+  main{padding:24px 14px 64px}
+  .panel{padding:16px;border-radius:20px}
+  .fields{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+{% if login or error %}
+<main class="login">
+  <div class="panel">
+    <div class="brand">AKT <span>/ ADMIN</span></div>
+    <h1>Welcome back.</h1>
+    <p class="muted">Sign in to manage the content on your portfolio.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      <label><span>Admin username</span><input name="username" autocomplete="username" required></label>
+      <label><span>Admin password</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Open dashboard →</button>
+    </form>
+  </div>
+</main>
+{% else %}
+<div class="shell">
+  <aside class="side">
+    <div class="brand">AKT <span>/ ADMIN</span></div>
+    <nav aria-label="Dashboard sections">
+      <a href="#projects">Projects <b>{{ content.projects|length }}</b></a>
+      <a href="#skills">Skills <b>{{ content.skills|length }}</b></a>
+      <a href="#resume">Resume <b>{{ '✓' if content.resume_image else '!' }}</b></a>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noreferrer">View site ↗</a>
+      <a href="/admin/logout">Log out</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <h1>Portfolio dashboard</h1>
+      <p class="muted">Changes appear on your site as soon as you save.</p>
+    </div>
+
+    <section class="panel" id="projects">
+      <div class="panel-head"><h2>Projects</h2><span class="muted">Shown in this order on your site</span></div>
+      <div class="items">
+        {% for item in content.projects %}
+        <details class="item" name="editor">
+          <summary>
+            <span class="thumb">{% if item.screenshot %}<img src="{{ item.screenshot }}" alt="">{% else %}{{ item.title[:1]|upper }}{% endif %}</span>
+            <span>
+              <strong>{{ item.title }}</strong>
+              <span class="tags">{{ item.label or 'Project' }}{% if not item.screenshot %}<em>No screenshot</em>{% endif %}{% if not (item.github or item.link) %}<em>No link</em>{% endif %}</span>
+            </span>
+            <span class="toggle"></span>
+          </summary>
+          <div class="item-body">
+            <form id="edit-project-{{ loop.index0 }}" class="fields" method="post" action="/admin/content/projects/{{ loop.index0 }}/edit">
+              {{ project_fields(item) }}
+            </form>
+            <form id="delete-project-{{ loop.index0 }}" method="post" action="/admin/content/projects/{{ loop.index0 }}/delete" data-confirm="Remove “{{ item.title }}”? This cannot be undone."></form>
+            <div class="bar">
+              <button class="btn danger" type="submit" form="delete-project-{{ loop.index0 }}">Remove project</button>
+              <button class="btn" type="submit" form="edit-project-{{ loop.index0 }}">Save changes</button>
+            </div>
+          </div>
+        </details>
+        {% else %}
+        <p class="empty">No projects yet. Add your first one below.</p>
+        {% endfor %}
+      </div>
+      <details class="add" name="editor">
+        <summary>+ Add a project</summary>
+        <form class="fields" method="post" action="/admin/content/projects/add">
+          {{ project_fields({}) }}
+          <div class="wide"><button class="btn" type="submit">Add project</button></div>
+        </form>
+      </details>
+    </section>
+
+    <section class="panel" id="skills">
+      <div class="panel-head"><h2>Skills</h2><span class="muted">Shown in this order on your site</span></div>
+      <div class="items">
+        {% for item in content.skills %}
+        <details class="item" name="editor">
+          <summary>
+            <span class="thumb icon">{% if item.image %}<img src="{{ item.image }}" alt="">{% else %}{{ item.title[:2]|upper }}{% endif %}</span>
+            <span><strong>{{ item.title }}</strong><span class="tags">{{ item.category or 'No group' }}</span></span>
+            <span class="toggle"></span>
+          </summary>
+          <div class="item-body">
+            <form id="edit-skill-{{ loop.index0 }}" class="fields" method="post" action="/admin/content/skills/{{ loop.index0 }}/edit">
+              {{ skill_fields(item) }}
+            </form>
+            <form id="delete-skill-{{ loop.index0 }}" method="post" action="/admin/content/skills/{{ loop.index0 }}/delete" data-confirm="Remove “{{ item.title }}”? This cannot be undone."></form>
+            <div class="bar">
+              <button class="btn danger" type="submit" form="delete-skill-{{ loop.index0 }}">Remove skill</button>
+              <button class="btn" type="submit" form="edit-skill-{{ loop.index0 }}">Save changes</button>
+            </div>
+          </div>
+        </details>
+        {% else %}
+        <p class="empty">No skills yet. Add your first one below.</p>
+        {% endfor %}
+      </div>
+      <details class="add" name="editor">
+        <summary>+ Add a skill</summary>
+        <form class="fields" method="post" action="/admin/content/skills/add">
+          {{ skill_fields({}) }}
+          <div class="wide"><button class="btn" type="submit">Add skill</button></div>
+        </form>
+      </details>
+    </section>
+
+    <section class="panel" id="resume">
+      <div class="panel-head"><h2>Resume</h2><span class="muted">PDF, up to 4 MB</span></div>
+      <div class="current">
+        {% if content.resume_image %}
+        <strong>A resume is live on your site.</strong>
+        <a class="btn ghost" href="{{ content.resume_image }}" target="_blank" rel="noreferrer">View current PDF ↗</a>
+        {% else %}
+        <strong>No resume uploaded yet. The chatbot needs one to answer questions.</strong>
+        {% endif %}
+      </div>
+      <form class="upload" method="post" action="/admin/resume-upload" enctype="multipart/form-data">
+        <input type="file" name="resume_image" accept=".pdf,application/pdf" aria-label="Resume PDF" required>
+        <button class="btn" type="submit">{{ 'Replace resume' if content.resume_image else 'Upload resume' }}</button>
+      </form>
+    </section>
+  </main>
+</div>
+<script>
+document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
+  if (!confirm(form.dataset.confirm)) event.preventDefault();
+}));
+</script>
+{% endif %}
+</body>
+</html>
