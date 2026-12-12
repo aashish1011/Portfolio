@@ -194,6 +194,11 @@ def home():
     page = page.replace("</body>", "<script>document.querySelectorAll('.visual').forEach(visual=>{const fallback=\"url('/static/images/ai.jpg')\";const current=visual.style.backgroundImage;if(current){const probe=new Image();probe.onload=()=>{};probe.onerror=()=>{visual.style.backgroundImage=current.replace(/url\\((['\"]?)[^'\\\"]+\\1\\)/,fallback)};const match=current.match(/url\\((['\"]?)([^'\\\"]+)\\1\\)/);if(match)probe.src=match[2]}else{visual.style.backgroundImage=fallback}});</script></body>")
     page = page.replace("</body>", "<style>.hero{overflow:visible}.hero .actions{position:relative;z-index:2}.hero .scroll{left:0;bottom:28px;z-index:1}@media(max-width:800px){.hero .scroll{display:block!important;position:static!important;writing-mode:horizontal-tb!important;margin-top:28px;font:10px 'DM Mono';color:#686b72}.hero .actions{flex-wrap:wrap;gap:10px;transform:translateX(-8px)}.hero .actions .btn{white-space:nowrap}}</style></body>")
     page = page.replace("</body>", "<style>.project-demo,.project-more{display:inline-flex!important;align-items:center;gap:8px;border-radius:999px;padding:10px 14px;font:700 11px Manrope,sans-serif;letter-spacing:.02em;transition:transform .25s,background .25s;color:#101114!important;-webkit-text-fill-color:#101114!important}.project-card a.project-demo{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;border:1px solid #fff!important;min-width:120px;justify-content:center;text-align:center}.project-card a.project-demo:hover{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;border-color:#fff!important;transform:translateY(-2px)}.project-more{background:#d7ff5f!important;border:1px solid #d7ff5f!important}.project-more:hover{background:#fff!important;border-color:#fff!important;transform:translateY(-2px)}.project-demo.disabled{background:transparent!important;color:#8c9098!important;border-color:#4a4d55!important;cursor:default}.project-card{min-height:480px!important;padding-bottom:30px!important}.project-card .arrow{position:static!important;display:flex;align-items:center;margin-top:18px}.project-card .project-demo{position:static!important}.project-card .project-more{position:static!important;align-self:flex-start;margin-top:10px}.project-card .project-more:hover{color:#101114!important}@media(max-width:800px){.project-card{min-height:430px!important}}</style></body>")
+    page = page.replace("What I <em>bring.</em>", "Selected skills")
+    page = page.replace("<h2 class=\"section-title\">Projects</h2>", "<h2 class=\"section-title\">Selected projects</h2>")
+    page = page.replace('</div></div></section><section id="projects"', '</div><div class="gallery-controls"><button class="gallery-prev" type="button" aria-label="Previous skills">←</button><button class="gallery-next" type="button" aria-label="Next skills">→</button></div></div></section><section id="projects"', 1)
+    page = page.replace("</body>", '<link rel="stylesheet" href="/static/showcase.css"></body>')
+    page = page.replace("</body>", '<script src="/static/showcase.js" defer></script></body>')
     # Keep the assistant available throughout the public portfolio, including the resume page.
     return with_chat_widget(page)
 
@@ -408,7 +413,7 @@ def contact():
         smtp.login(smtp_username, smtp_password)
         smtp.send_message(email)
     session.pop("contact_csrf", None)
-    return redirect("/#contact?sent=1")
+    return redirect("/?sent=1#contact")
 
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG", "0") == "1")
