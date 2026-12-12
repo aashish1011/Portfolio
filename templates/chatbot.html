@@ -2,7 +2,6 @@
 <style>
     body.portfolio-chat-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     .portfolio-chat{position:fixed;right:24px;top:142px;z-index:80;font-family:Manrope,Arial,sans-serif;color:#101114}
-    .portfolio-chat-toggle{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);border:1px solid #101114;background:#d7ff5f;color:#101114;border-radius:50%;width:44px;height:44px;align-items:center;justify-content:center;font-size:27px;cursor:pointer;box-shadow:0 8px 24px #10111428}
     .portfolio-chat-backdrop{display:none;position:fixed;inset:0;background:#10111455;backdrop-filter:blur(2px)}
     .portfolio-chat-backdrop.open{display:block}
     .portfolio-chat-panel{display:none;position:fixed;left:50%;top:50%;z-index:81;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));height:min(540px,calc(100vh - 64px));padding:0;background:#f4f3ef;border:1px solid #d9d8d2;border-radius:14px;box-shadow:0 22px 55px #10111426;overflow:hidden;flex-direction:column}
@@ -35,10 +34,10 @@
     .robot-greeting:after{background:#f4f3ef!important;border-color:#d9d8d2!important}
     .robot-greeting small{display:block;margin-top:4px;color:#686b72;font:9px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
     .walkbot{pointer-events:auto!important;cursor:pointer}
-    .walkbot:focus-visible,.robot-greeting:focus-visible,.portfolio-chat-toggle:focus-visible{outline:2px solid #101114;outline-offset:4px}
+    .walkbot:focus-visible,.robot-greeting:focus-visible{outline:2px solid #101114;outline-offset:4px}
     .nav{position:relative}
     .home-robot{position:absolute;top:0;bottom:0;left:50%;width:58px;transform:translateX(-50%);z-index:2;pointer-events:none}
-    .home-robot .walkbot{position:absolute;left:0;right:auto;top:9px;bottom:auto;width:58px;height:88px;transform-origin:top center}
+    .home-robot .walkbot{position:absolute;left:0;right:auto;top:9px;bottom:auto;width:58px;height:54px}
     .home-robot .robot-greeting{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);pointer-events:auto;transition:opacity .3s ease,visibility .3s ease}
     .robot-greeting.is-hidden{opacity:0;visibility:hidden;pointer-events:none!important}
     @media(max-width:800px){
@@ -58,18 +57,18 @@
         <div class="portfolio-chat-messages" aria-live="polite"><div class="portfolio-chat-message">Namaste! I'm Koda, Aashish's AI assistant. Feel free to ask me anything about him.</div></div>
         <form class="portfolio-chat-form"><textarea name="question" placeholder="Write your question…" autocomplete="off" rows="1" required></textarea><button type="submit">Send</button></form>
     </section>
-    <button class="portfolio-chat-toggle" type="button" aria-label="Open chat with Koda" aria-expanded="false">🤖</button>
+
 </aside>
 <script>
-    // Reuse the small Namaste robot as the launcher; retain a quiet fallback on pages without it.
+
     (()=>{
         const root=document.querySelector('.portfolio-chat');
         if(!root)return;
         const panel=root.querySelector('.portfolio-chat-panel');
         const backdrop=root.querySelector('.portfolio-chat-backdrop');
-        const fallback=root.querySelector('.portfolio-chat-toggle');
+        const toggle=document.querySelector('.walkbot');
         const greeting=document.querySelector('.robot-greeting');
-        const toggle=greeting||fallback;
+
         const close=root.querySelector('.portfolio-chat-close');
         const messages=root.querySelector('.portfolio-chat-messages');
         const form=root.querySelector('.portfolio-chat-form');
@@ -84,12 +83,17 @@
             if(!open&&panel.classList.contains('open')){
                 document.body.classList.remove('portfolio-chat-open');
                 document.body.style.removeProperty('top');
-                window.scrollTo(0,savedScrollY);
+                window.scrollTo({top:savedScrollY,behavior:'instant'});
             }
             panel.classList.toggle('open',open);
             backdrop.classList.toggle('open',open);
             toggle.setAttribute('aria-expanded',String(open));
-            if(open)input.focus();
+            if(open){
+                greeting?.classList.add('is-hidden');
+                input.focus();
+            }else{
+                toggle.focus({preventScroll:true});
+            }
         };
         input.addEventListener('input',()=>{
             input.style.height='42px';
@@ -172,20 +176,15 @@
             const hint=document.createElement('small');hint.textContent='Chat with me ↗';greeting.appendChild(hint);
             greeting.setAttribute('role','button');greeting.setAttribute('tabindex','0');greeting.setAttribute('aria-label','Namaste. Chat with Koda.');
             window.setTimeout(()=>greeting.classList.add('is-hidden'),4000);
-        }else{
-            fallback.style.display='inline-flex';
         }
-        toggle.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
-        toggle.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setOpen(!panel.classList.contains('open'));}});
+        toggle.addEventListener('click',()=>setOpen(true));
+        greeting?.addEventListener('click',()=>setOpen(true));
+        greeting?.addEventListener('keydown',event=>{
+            if(event.key==='Enter'||event.key===' '){event.preventDefault();setOpen(true);}
+        });
         close.addEventListener('click',()=>setOpen(false));
         backdrop.addEventListener('click',()=>setOpen(false));
         document.addEventListener('keydown',event=>{if(event.key==='Escape'&&panel.classList.contains('open'))setOpen(false);});
-        const robot=document.querySelector('.walkbot');
-        if(robot){
-            robot.removeAttribute('aria-hidden');robot.setAttribute('role','button');robot.setAttribute('tabindex','0');robot.setAttribute('aria-label','Open chat with Koda');
-            robot.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
-            robot.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setOpen(!panel.classList.contains('open'));}});
-        }
         const addMessage=(text,kind='')=>{const item=document.createElement('div');item.className=`portfolio-chat-message ${kind}`;item.textContent=text;messages.appendChild(item);messages.scrollTop=messages.scrollHeight;return item;};
         form.addEventListener('submit',async event=>{
             event.preventDefault();

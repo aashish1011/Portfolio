@@ -1,4 +1,25 @@
-<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ project.title }} · Portfolio</title><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#101114;font:15px Manrope,Arial,sans-serif}a{color:inherit}.wrap{width:min(1000px,calc(100% - 40px));margin:auto}.top{border-bottom:1px solid #d9d8d2;padding:20px 0}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px}.brand{font-size:18px;font-weight:800;letter-spacing:-.05em}.brand span{font-weight:500;color:#686b72}.back{text-decoration:none;font-size:13px}main{padding:64px 0 100px}.label{font:11px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#686b72;margin-bottom:16px}h1{font-size:clamp(42px,6vw,72px);line-height:1;letter-spacing:-.07em;margin:0 0 22px}.intro{font-size:clamp(18px,2.2vw,24px);line-height:1.5;max-width:780px;margin:0 0 25px}.project-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}.project-tags span{background:#e3e4df;padding:7px 11px;border-radius:999px;font:11px 'DM Mono',monospace}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 44px}.actions a{border-radius:999px;background:#101114;color:#fff;text-decoration:none;padding:11px 16px;font-size:12px;font-weight:700}.actions a+ a{background:#d7ff5f;color:#101114}.hero-shot{width:100%;max-height:600px;object-fit:contain;object-position:top;background:#e2e3df;border-radius:16px;display:block;margin-bottom:50px}.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px 50px;border-top:1px solid #d9d8d2;padding-top:34px}.case-grid h2,.shots h2{font-size:22px;letter-spacing:-.05em;margin:0 0 10px}.case-grid p{color:#555960;line-height:1.7;margin:0;white-space:pre-line}.shots{margin-top:55px}.shots img{display:block;width:100%;height:auto;border-radius:14px;margin:18px 0;background:#e2e3df}@media(max-width:650px){main{padding:45px 0 70px}.case-grid{grid-template-columns:1fr;gap:26px}.top .wrap{align-items:flex-start}}
-</style></head><body><header class="top"><div class="wrap"><div class="brand">AKT<span> / PROJECT</span></div><a class="back" href="/#projects">← Back to projects</a></div></header><main class="wrap"><div class="label">{{ project.label or 'Project' }}</div><h1>{{ project.title }}</h1><p class="intro">{{ project.description }}</p>{% if project.tech %}<div class="project-tags">{% for tag in project.tech.split(',') %}{% if tag.strip() %}<span>{{ tag.strip() }}</span>{% endif %}{% endfor %}</div>{% endif %}<div class="actions">{% if project.link %}<a href="{{ project.link }}" target="_blank" rel="noreferrer">Live demo ↗</a>{% endif %}{% if project.github %}<a href="{{ project.github }}" target="_blank" rel="noreferrer">GitHub ↗</a>{% endif %}</div>{% if project.screenshot %}<img class="hero-shot" src="{{ project.screenshot }}" alt="Screenshot of {{ project.title }}">{% endif %}<div class="case-grid"><section><h2>The problem</h2><p>{{ project.problem or 'Project background coming soon.' }}</p></section><section><h2>My role</h2><p>{{ project.role or 'Role details coming soon.' }}</p></section><section><h2>The stack</h2><p>{{ project.tech or 'Stack details coming soon.' }}</p></section><section><h2>What I learned</h2><p>{{ project.learned or 'Lessons learned coming soon.' }}</p></section></div>{% if project.screenshots %}<div class="shots"><h2>More screenshots</h2>{% for url in project.screenshots.splitlines() %}{% if url.strip() %}<img src="{{ url.strip() }}" alt="Additional screenshot of {{ project.title }}" loading="lazy">{% endif %}{% endfor %}</div>{% endif %}</main></body></html>
+{% extends "layout.html" %}
+{% block title %}{{ project.title }} · Aashish Kumar Thakur{% endblock %}
+{% block main %}
+<main class="wrap case">
+  <a href="/#projects" class="text-link">← Back to projects</a>
+  <div class="case-intro">
+    {% if project.label %}<div class="status">{{ project.label }}</div>{% endif %}
+    <h1>{{ project.title }}</h1>
+    <p>{{ project.description or project.summary }}</p>
+    <div class="actions">
+      {% if project.link %}<a class="btn" href="{{ project.link }}" target="_blank" rel="noreferrer">Live demo ↗</a>{% endif %}
+      {% if project.github %}<a class="btn outline" href="{{ project.github }}" target="_blank" rel="noreferrer">GitHub ↗</a>{% endif %}
+    </div>
+  </div>
+  {% if project.screenshot %}<img src="{{ project.screenshot }}" alt="{{ project.title }} screenshot">{% endif %}
+  {% for label, value in [('The problem',project.problem), ('My role',project.role), ('The stack',project.tech), ('What I learned',project.learned)] if value %}
+    <section class="split"><h2>{{ label }}</h2><p>{{ value }}</p></section>
+  {% endfor %}
+  {% if project.screenshots %}
+    {% for url in project.screenshots.splitlines() if url.strip() %}
+    <img src="{{ url.strip() }}" loading="lazy" alt="{{ project.title }} screenshot {{ loop.index }}">
+    {% endfor %}
+  {% endif %}
+</main>
+{% endblock %}

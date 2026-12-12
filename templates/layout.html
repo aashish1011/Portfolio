@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Aashish Kumar Thakur · AI & Data{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/static/showcase.css">
+  <script defer src="/static/showcase.js"></script>
+</head>
+<body id="top">
+  <header class="wrap nav">
+    <a href="/" class="brand" aria-label="Aashish Kumar Thakur home">AKT<span>.</span></a>
+    <div class="home-robot">
+      <button class="walkbot" type="button" aria-label="Open chat with Koda" aria-controls="portfolio-chat-panel" aria-expanded="false"><i></i></button>
+      {% if request.endpoint == 'home' %}<div class="robot-greeting">Namaste</div>{% endif %}
+    </div>
+    <button class="menu" aria-controls="links" aria-expanded="false">Menu</button>
+    <nav id="links" class="navlinks">
+      <a href="/#about">About</a><a href="/#skills">Skills</a><a href="/#projects">Projects</a>
+      <a href="/resume">Resume</a><a href="/#contact">Contact ↗</a>
+    </nav>
+  </header>
+  {% block main %}{% endblock %}
+  <footer class="wrap"><span>© 2026 Aashish Kumar Thakur</span>
+    <a href="https://github.com/aashish-110">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/aashish-kumar-thakur-749039323/">LinkedIn ↗</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>

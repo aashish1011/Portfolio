@@ -6,7 +6,6 @@ import secrets
 import hmac
 from io import BytesIO
 from urllib.request import urlopen
-from html import escape
 from email.utils import parseaddr
 from email.message import EmailMessage
 from flask import Flask, Response, jsonify, redirect, render_template, request, session
@@ -141,40 +140,9 @@ def with_chat_widget(page):
 @app.get("/")
 def home():
     session["contact_csrf"] = secrets.token_urlsafe(32)
-    content = get_content()
-    page = render_template("index.html", content=content)
-    skill_strip = "".join(f'<span>{escape(item.get("title", "Capability"))}</span><span class="dot">✳</span>' for item in content.get("skills", []))
-    if skill_strip:
-        page = re.sub(r'<div class="strip-inner">.*?</div>', f'<div class="strip-inner">{skill_strip}{skill_strip}</div>', page, count=1, flags=re.S)
-    page = page.replace('href="mailto:thakuraashik27@gmail.com">✉ Gmail', 'href="https://mail.google.com/mail/?view=cm&fs=1&to=thakuraashik27@gmail.com" target="_blank" rel="noreferrer">✉ Gmail')
-    assistant = '<style>.ai-hello{position:fixed;right:24px;bottom:24px;z-index:18;display:flex;align-items:center;gap:11px;background:#101114;color:#fff;border:1px solid #34363d;padding:10px 14px 10px 10px;font:11px "DM Mono",monospace;box-shadow:0 14px 35px #10111433;animation:aiIn .4s ease,aiOut .5s ease 4.5s forwards}.ai-robot{width:28px;height:24px;border:2px solid #d7ff5f;border-radius:8px;position:relative}.ai-robot:before{content:"••";position:absolute;left:6px;top:-3px;color:#d7ff5f;font-size:17px;letter-spacing:3px}.ai-robot:after{content:"";position:absolute;width:5px;height:5px;background:#d7ff5f;border-radius:50%;top:-7px;left:10px}.ai-hello span{color:#a8a9b0}@keyframes aiIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes aiOut{to{opacity:0;transform:translateY(8px);visibility:hidden}}@media(max-width:600px){.ai-hello{right:16px;bottom:16px}}</style><div class="ai-hello"><i class="ai-robot"></i><span>Namaste! I’m Koda, Aashish’s AI assistant. Feel free to ask me anything about him.</span></div>'
-    walker = '<style>.walkbot{position:fixed;left:0;bottom:24px;z-index:19;width:74px;height:112px;animation:walkAcross 8s linear forwards;pointer-events:none}.walkbot .antenna{position:absolute;left:35px;top:0;width:2px;height:10px;background:#101114}.walkbot .antenna:after{content:"";position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:#d7ff5f}.walkbot .head{position:absolute;top:10px;left:16px;width:44px;height:34px;border:3px solid #101114;border-radius:10px;background:#d7ff5f}.walkbot .head:before{content:"••";position:absolute;left:9px;top:1px;font:bold 20px Arial;letter-spacing:7px;color:#101114}.walkbot .body{position:absolute;top:48px;left:20px;width:36px;height:36px;border:3px solid #101114;border-radius:8px;background:#fff}.walkbot .arm{position:absolute;top:52px;width:8px;height:27px;border:3px solid #101114;border-radius:8px;background:#d7ff5f;transform-origin:top center}.walkbot .arm.left{left:10px}.walkbot .arm.right{right:10px;animation:wave .75s ease-in-out .9s 2 alternate}.walkbot .leg{position:absolute;top:82px;width:10px;height:27px;border:3px solid #101114;border-radius:8px;background:#d7ff5f;transform-origin:top center}.walkbot .leg.left{left:23px;animation:step .4s ease-in-out infinite alternate}.walkbot .leg.right{left:43px;animation:step .4s ease-in-out .2s infinite alternate}@keyframes walkAcross{0%{transform:translateX(-100px)}12%{transform:translateX(8vw)}72%{transform:translateX(68vw)}100%{transform:translateX(115vw);opacity:0}}@keyframes step{to{transform:rotate(18deg) translateY(2px)}}@keyframes wave{to{transform:rotate(-35deg)}}@media(max-width:600px){.walkbot{bottom:16px;transform:scale(.82);transform-origin:bottom left}}</style><div class="walkbot" aria-hidden="true"><i class="antenna"></i><i class="head"></i><i class="body"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i></div>'
-    walker = walker.replace("<style>", "<style>.ai-hello{display:none!important}")
-    walker += '<style>.walkbot{animation:walkAcross 8s cubic-bezier(.32,.02,.25,1) forwards}.walkbot .head,.walkbot .body{animation:bodyBob .38s ease-in-out infinite alternate}.walkbot .arm.left{animation:armSwing .38s ease-in-out infinite alternate}.walkbot .arm.right{animation:helloWave .7s ease-in-out 1s 2 alternate,byeWave .7s ease-in-out 5.9s 2 alternate}.walkbot .leg.left{animation:humanStep .38s ease-in-out infinite alternate}.walkbot .leg.right{animation:humanStep .38s ease-in-out .19s infinite alternate}@keyframes bodyBob{to{transform:translateY(3px)}}@keyframes humanStep{to{transform:rotate(22deg) translateY(2px)}}@keyframes armSwing{to{transform:rotate(18deg)}}@keyframes helloWave{to{transform:rotate(-38deg)}}@keyframes byeWave{to{transform:rotate(-48deg)}}.walkbot:after{content:"HELLO";position:absolute;left:48px;top:12px;color:#686b72;font:9px "DM Mono";opacity:0;animation:helloText .9s ease .7s 2 alternate,byeText .8s ease 5.65s 2 alternate}@keyframes helloText{to{opacity:1;transform:translateY(-4px)}}@keyframes byeText{to{content:"BYE";opacity:1;transform:translateY(-4px)}}</style>'
-    walker += '<style>.walkbot:after{display:none!important}</style>'
-    walker += '<style>.walkbot{left:auto;right:18px;top:78px;bottom:auto;width:58px;height:88px;transform:scale(.72);transform-origin:top right;animation:robotFloat 2.4s ease-in-out infinite!important;filter:drop-shadow(0 8px 8px #10111422)}.walkbot .head{left:10px}.walkbot .body{left:14px}.walkbot .arm.left{left:4px}.walkbot .arm.right{right:4px}.walkbot .leg.left{left:17px}.walkbot .leg.right{left:37px}@keyframes robotFloat{0%,100%{transform:scale(.72) translateY(0)}50%{transform:scale(.72) translateY(5px)}}@media(max-width:600px){.walkbot{top:84px;right:12px;transform:scale(.62);animation:robotFloatMobile 2.4s ease-in-out infinite!important;z-index:30}}@keyframes robotFloatMobile{0%,100%{transform:scale(.62) translateY(0)}50%{transform:scale(.62) translateY(4px)}}</style>'
-    page = page.replace("<!-- Koda launcher -->", assistant + walker)
-    page = page.replace("01 / About me", "").replace("02 / Capabilities", "").replace("03 / Selected work", "").replace("04 / Say hello", "")
-    page = page.replace('<div class="scroll">SCROLL TO EXPLORE ↓</div>', '')
-    page = page.replace("Let’s make<br><em>something good.</em>", "Let’s connect.")
-    page = page.replace('<a href="#">◉ GitHub</a>', '<a href="https://github.com/aashish-110" target="_blank" rel="noreferrer">◉ GitHub</a>')
-    page = page.replace('<a href="#">in LinkedIn</a>', '<a href="https://www.linkedin.com/in/aashish-kumar-thakur-749039323/" target="_blank" rel="noreferrer">in LinkedIn</a>')
-    page = page.replace('<a href="tel:9824577500">☎ +977 9824577500</a>', '<a href="https://wa.me/9779824577500" target="_blank" rel="noreferrer">◉ WhatsApp</a><a href="tel:9824577500">☎ +977 9824577500</a>')
-    if request.args.get("sent") == "1":
-        toast = '<style>.mail-toast{position:fixed;right:24px;bottom:24px;z-index:20;background:#101114;color:#fff;border-left:4px solid #d7ff5f;padding:16px 20px;box-shadow:0 14px 35px #10111433;font:13px Manrope,sans-serif;animation:toastIn .35s ease,toastOut .45s ease 4.2s forwards}.mail-toast strong{display:block;margin-bottom:3px}.mail-toast span{color:#a8a9b0;font-size:12px}@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes toastOut{to{opacity:0;transform:translateY(8px);visibility:hidden}}@media(max-width:600px){.mail-toast{right:16px;bottom:16px;left:16px}}</style><div class="mail-toast"><strong>Message sent successfully.</strong><span>Thanks for reaching out — I’ll get back to you soon.</span></div>'
-        page = page.replace("<body>", "<body>" + toast)
-    page = page.replace('<form class="contact-form" action="/contact" method="post">', '<form class="contact-form" action="/contact" method="post"><input type="hidden" name="csrf_token" value="' + session["contact_csrf"] + '">')
-    page = page.replace("Curious<br><em>by nature.</em><br>Built to solve.", "Building with<br><em>data &amp; purpose.</em>")
-    page = page.replace("I’m Aashish Kumar Thakur — a data-minded developer blending analytical thinking with thoughtful digital experiences.", "I’m Aashish Kumar Thakur, a BSc. AI student focused on data analysis, Python, SQL, and web development — currently open to internships, collaborations, and entry-level opportunities.")
-    page = page.replace("Have a question,<br>idea, or opportunity?<br><em>Drop me a line.</em>", "Looking for a<br>motivated AI Engineer?<br><em>Let’s work together.</em>")
-    page = page.replace("Made with curiosity &amp; care", "Open to internships · collaborations · opportunities")
-    page = page.replace("</body>", "<style>.hero{overflow:visible}.hero .actions{position:relative;z-index:2}.hero .scroll{left:0;bottom:28px;z-index:1}@media(max-width:800px){.hero .scroll{display:block!important;position:static!important;writing-mode:horizontal-tb!important;margin-top:28px;font:10px 'DM Mono';color:#686b72}.hero .actions{flex-wrap:wrap;gap:10px;transform:translateX(-8px)}.hero .actions .btn{white-space:nowrap}}</style></body>")
-    top = '<div class="top"><div class="wrap"><span>AVAILABLE FOR OPPORTUNITIES</span><div><a href="https://github.com/aashish-110" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/aashish-kumar-thakur-749039323/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div></div></div>'
-    page = re.sub(r'<div class="top">.*?</div></div></div><header', top + '<header', page, count=1, flags=re.S)
-    contact_links = '<div class="contact-links"><a href="mailto:thakuraashik27@gmail.com">Email ↗</a><a href="https://wa.me/9779824577500" target="_blank" rel="noreferrer">WhatsApp ↗</a><a href="tel:9824577500">Call ↗</a></div>'
-    page = page.replace('<form class="contact-form"', contact_links + '<form class="contact-form"', 1)
-    # Keep the assistant available throughout the public portfolio, including the resume page.
-    return with_chat_widget(page)
+    return with_chat_widget(render_template(
+        "index.html", content=get_content(), sent=request.args.get("sent") == "1"
+    ))
 
 @app.get("/resume")
 def resume():

@@ -5,34 +5,36 @@
 </div>
 {% endmacro %}
 
+{% if content.skills %}
 <section id="skills" class="showcase" data-gallery aria-labelledby="skills-heading">
   <div class="wrap">
     <div class="section-head">
       <h2 class="section-title" id="skills-heading">Skills</h2>
       {{ controls('skills-track', 'skills') }}
     </div>
-    {% if content.skills %}
     <div class="gallery-track skill-track" id="skills-track" tabindex="0" role="group" aria-label="Skills cards">
       {% for skill in content.skills %}
       <article class="gallery-card skill-tile">
         <h3>{{ skill.title }}</h3>
         {% if skill.image %}
         <div class="gallery-media skill-media"><img src="{{ skill.image }}" alt="" loading="lazy"></div>
+        {% else %}
+        <div class="gallery-media skill-media artwork" aria-hidden="true"><i></i></div>
         {% endif %}
       </article>
       {% endfor %}
     </div>
-    {% endif %}
   </div>
 </section>
 
+{% endif %}
+{% if content.projects %}
 <section id="projects" class="showcase" data-gallery aria-labelledby="projects-heading">
   <div class="wrap">
     <div class="section-head">
       <h2 class="section-title" id="projects-heading">Projects</h2>
       {{ controls('projects-track', 'projects') }}
     </div>
-    {% if content.projects %}
     <div class="gallery-track project-track" id="projects-track" tabindex="0" role="group" aria-label="Project cards">
       {% for project in content.projects %}
       <article class="gallery-card project-tile">
@@ -41,6 +43,8 @@
         <div class="gallery-media project-media">
           <img src="{{ project.screenshot }}" alt="Screenshot of {{ project.title }}" loading="lazy">
         </div>
+        {% else %}
+        <div class="gallery-media project-media artwork" aria-hidden="true"><i></i></div>
         {% endif %}
         {% if project.summary or project.description %}
         <p>{{ project.summary or project.description }}</p>
@@ -61,6 +65,6 @@
       </article>
       {% endfor %}
     </div>
-    {% endif %}
   </div>
 </section>
+{% endif %}

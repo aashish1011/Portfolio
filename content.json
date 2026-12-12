@@ -1,4 +1,17 @@
 {
-  "skills": [],
-  "projects": []
+  "skills": [
+    {"title":"Python", "category":"Languages"},
+    {"title":"Data analysis", "category":"Data/ML"},
+    {"title":"Machine learning", "category":"Data/ML"},
+    {"title":"SQL", "category":"Languages"},
+    {"title":"Flask", "category":"Web"},
+    {"title":"Excel", "category":"Tools"}
+  ],
+  "projects": [
+    {"title":"AI Resume Matcher", "description":"Compares a PDF or DOCX resume with a job description and shows matching skills, gaps and a score with reasons.", "label":"AI application", "problem":"Which job requirements does a resume cover, and which skills are missing?"},
+    {"title":"Scam Prediction", "description":"A machine learning project that predicts whether a case is likely to be a scam.", "tech":"Machine learning", "role":"I developed the prediction model."},
+    {"title":"Hotel Website", "description":"A website I created for a hotel.", "label":"Web development"},
+    {"title":"Lawyer Website", "description":"A website I created for a lawyer.", "label":"Web development"},
+    {"title":"Portfolio", "description":"A personal site with an editable project gallery and an AI assistant that answers questions using my resume.", "tech":"Flask, Python, JavaScript", "link":"/"}
+  ]
 }

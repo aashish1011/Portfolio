@@ -30,3 +30,33 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
   observer.observe(track);
   updateControls();
 }
+
+const menu = document.querySelector('.menu');
+const links = document.querySelector('.navlinks');
+function setMenu(open) {
+  links.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  menu.textContent = open ? 'Close' : 'Menu';
+}
+menu.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+links.addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && links.classList.contains('open')) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+
+// Older browsers use a one-time entrance in place of scroll-driven motion.
+const scrollAnimations = CSS.supports('animation-timeline: view()') &&
+  CSS.supports('animation-range: cover 0% cover 20%');
+if (!scrollAnimations && !reducedMotion.matches && 'IntersectionObserver' in window) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('arrived');
+      reveal.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll('.split, .gallery-card, .section-head').forEach(item => reveal.observe(item));
+}
