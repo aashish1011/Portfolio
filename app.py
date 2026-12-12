@@ -138,6 +138,25 @@ def with_chat_widget(page):
     # Render the same assistant on every public portfolio page.
     return page.replace("</body>", render_template("chatbot.html") + "</body>")
 
+SKILL_GROUPS = ("Languages", "Data/ML", "Web", "Tools")
+
+def group_skills(skills):
+    groups = {name: [] for name in SKILL_GROUPS}
+    for skill in skills:
+        name = skill.get("title", "").lower()
+        category = skill.get("category", "")
+        if category not in groups:
+            if any(word in name for word in ("python", "sql", "javascript", "java", "typescript", "html", "css")):
+                category = "Languages"
+            elif any(word in name for word in ("data", "machine", "learning", "pandas", "numpy", "analytics", "ml", "ai")):
+                category = "Data/ML"
+            elif any(word in name for word in ("web", "flask", "react", "frontend", "backend")):
+                category = "Web"
+            else:
+                category = "Tools"
+        groups[category].append(skill)
+    return groups
+
 @app.get("/")
 def home():
     session["contact_csrf"] = secrets.token_urlsafe(32)
@@ -155,7 +174,7 @@ def home():
     walker += '<style>.walkbot{left:auto;right:18px;top:78px;bottom:auto;width:58px;height:88px;transform:scale(.72);transform-origin:top right;animation:robotFloat 2.4s ease-in-out infinite!important;filter:drop-shadow(0 8px 8px #10111422)}.walkbot .head{left:10px}.walkbot .body{left:14px}.walkbot .arm.left{left:4px}.walkbot .arm.right{right:4px}.walkbot .leg.left{left:17px}.walkbot .leg.right{left:37px}@keyframes robotFloat{0%,100%{transform:scale(.72) translateY(0)}50%{transform:scale(.72) translateY(5px)}}@media(max-width:600px){.walkbot{top:84px;right:12px;transform:scale(.62);animation:robotFloatMobile 2.4s ease-in-out infinite!important;z-index:30}}@keyframes robotFloatMobile{0%,100%{transform:scale(.62) translateY(0)}50%{transform:scale(.62) translateY(4px)}}</style>'
     page = page.replace("<body>", "<body>" + assistant + walker)
     page = page.replace("01 / About me", "").replace("02 / Capabilities", "").replace("03 / Selected work", "").replace("04 / Say hello", "")
-    page = page.replace('<div class="scroll">SCROLL TO EXPLORE ↓</div>', '<div class="scroll">SCROLL TO EXPLORE ↓</div>')
+    page = page.replace('<div class="scroll">SCROLL TO EXPLORE ↓</div>', '')
     page = page.replace("Things I’m <em>making.</em>", "Projects")
     page = page.replace("Let’s make<br><em>something good.</em>", "Let’s connect.")
     page = page.replace('<a href="#">◉ GitHub</a>', '<a href="https://github.com/aashish-110" target="_blank" rel="noreferrer">◉ GitHub</a>')
@@ -178,7 +197,7 @@ def home():
     page = re.sub(r"<small>\d{2} / CAPABILITY</small>", "", page)
     page = re.sub(r"<small>\d{2} · PROJECT</small>", "", page)
     page = page.replace('<form class="contact-form" action="/contact" method="post">', '<form class="contact-form" action="/contact" method="post"><input type="hidden" name="csrf_token" value="' + session["contact_csrf"] + '">')
-    page = page.replace("Curious<br><em>by nature.</em><br>Built to solve.", "Building with<br><em>data &amp; purpose.</em><br>Open to work.")
+    page = page.replace("Curious<br><em>by nature.</em><br>Built to solve.", "Building with<br><em>data &amp; purpose.</em>")
     page = page.replace("I’m Aashish Kumar Thakur — a data-minded developer blending analytical thinking with thoughtful digital experiences.", "I’m Aashish Kumar Thakur, a BSc. AI student focused on data analysis, Python, SQL, and web development — currently open to internships, collaborations, and entry-level opportunities.")
     page = page.replace(".unified-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}", ".unified-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}")
     page = page.replace(".unified-card .visual{position:absolute;inset:0 0 auto;height:145px;background:linear-gradient(135deg,#30333a,#181a1f);background-size:cover;background-position:center;border-bottom:1px solid var(--line)}", ".unified-card .visual{position:absolute;top:25px;left:50%;transform:translateX(-50%);width:94px;height:94px;border-radius:50%;background:linear-gradient(135deg,#777b80,#373a40);background-size:cover;background-position:center;border:6px solid #25282d;box-shadow:0 8px 20px #0005}")
@@ -197,8 +216,13 @@ def home():
     page = page.replace("What I <em>bring.</em>", "Selected skills")
     page = page.replace("<h2 class=\"section-title\">Projects</h2>", "<h2 class=\"section-title\">Selected projects</h2>")
     page = page.replace('</div></div></section><section id="projects"', '</div><div class="gallery-controls"><button class="gallery-prev" type="button" aria-label="Previous skills">←</button><button class="gallery-next" type="button" aria-label="Next skills">→</button></div></div></section><section id="projects"', 1)
+    showcase = render_template("showcase_sections.html", groups=group_skills(content.get("skills", [])), projects=content.get("projects", []))
+    page = re.sub(r'<section id="skills".*?</section><section id="projects".*?</section>', showcase, page, count=1, flags=re.S)
+    top = '<div class="top"><div class="wrap"><span>AVAILABLE FOR OPPORTUNITIES</span><div><a href="https://github.com/aashish-110" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/aashish-kumar-thakur-749039323/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div></div></div>'
+    page = re.sub(r'<div class="top">.*?</div></div></div><header', top + '<header', page, count=1, flags=re.S)
+    contact_links = '<div class="contact-links"><a href="mailto:thakuraashik27@gmail.com">Email ↗</a><a href="https://wa.me/9779824577500" target="_blank" rel="noreferrer">WhatsApp ↗</a><a href="tel:9824577500">Call ↗</a></div>'
+    page = page.replace('<form class="contact-form"', contact_links + '<form class="contact-form"', 1)
     page = page.replace("</body>", '<link rel="stylesheet" href="/static/showcase.css"></body>')
-    page = page.replace("</body>", '<script src="/static/showcase.js" defer></script></body>')
     # Keep the assistant available throughout the public portfolio, including the resume page.
     return with_chat_widget(page)
 
@@ -289,6 +313,10 @@ def add_content(section):
         if section == "projects":
             item["label"] = request.form.get("label", "PROJECT · NEW").strip()
             item["link"] = request.form.get("link", "").strip()
+            for field in ("summary", "github", "tech", "problem", "role", "learned", "screenshot", "screenshots"):
+                item[field] = request.form.get(field, "").strip()
+        else:
+            item["category"] = request.form.get("category", "").strip()
         if item["title"]:
             content[section].append(item)
         save_content(content)
@@ -322,6 +350,11 @@ def edit_content(section, index):
             item["image"] = request.form.get("image", item.get("image", "")).strip()
             if section == "projects": item["label"] = request.form.get("label", item.get("label", "")).strip()
             if section == "projects": item["link"] = request.form.get("link", item.get("link", "")).strip()
+            if section == "projects":
+                for field in ("summary", "github", "tech", "problem", "role", "learned", "screenshot", "screenshots"):
+                    item[field] = request.form.get(field, item.get(field, "")).strip()
+            else:
+                item["category"] = request.form.get("category", item.get("category", "")).strip()
             save_content(content)
     except STORAGE_ERRORS as error:
         return storage_error(error)
