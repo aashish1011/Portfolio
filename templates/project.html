@@ -7,18 +7,24 @@
     {% if project.label %}<div class="status">{{ project.label }}</div>{% endif %}
     <h1>{{ project.title }}</h1>
     <p>{{ project.description or project.summary }}</p>
+    {% if project.link or project.github %}
     <div class="actions">
       {% if project.link %}<a class="btn" href="{{ project.link }}" target="_blank" rel="noreferrer">Live demo ↗</a>{% endif %}
       {% if project.github %}<a class="btn outline" href="{{ project.github }}" target="_blank" rel="noreferrer">GitHub ↗</a>{% endif %}
     </div>
+    {% endif %}
   </div>
-  {% if project.screenshot %}<img src="{{ project.screenshot }}" alt="{{ project.title }} screenshot">{% endif %}
+  {% if project.screenshot %}
+  <img class="case-shot" src="{{ project.screenshot }}" alt="{{ project.title }} screenshot">
+  {% else %}
+  <div class="project-media case-cover artwork" aria-hidden="true"><b>{% for word in project.title.split()[:2] %}{{ word[0]|upper }}{% endfor %}</b></div>
+  {% endif %}
   {% for label, value in [('The problem',project.problem), ('My role',project.role), ('The stack',project.tech), ('What I learned',project.learned)] if value %}
-    <section class="split"><h2>{{ label }}</h2><p>{{ value }}</p></section>
+    <section class="case-block"><h2>{{ label }}</h2><p>{{ value }}</p></section>
   {% endfor %}
   {% if project.screenshots %}
     {% for url in project.screenshots.splitlines() if url.strip() %}
-    <img src="{{ url.strip() }}" loading="lazy" alt="{{ project.title }} screenshot {{ loop.index }}">
+    <img class="case-shot" src="{{ url.strip() }}" loading="lazy" alt="{{ project.title }} screenshot {{ loop.index }}">
     {% endfor %}
   {% endif %}
 </main>

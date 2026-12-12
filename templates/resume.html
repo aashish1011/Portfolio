@@ -3,7 +3,7 @@
 {% block main %}
 <main class="wrap resume">
   <div class="section-head">
-    <h1>Resume</h1>
+    <div><span class="eyebrow">Curriculum vitae</span><h1>My <em>resume.</em></h1></div>
     {% if resume_image %}<a class="btn" href="{{ resume_image }}">Open PDF ↗</a>{% endif %}
   </div>
   {% if resume_image %}
@@ -11,8 +11,10 @@
     <a href="{{ resume_image }}">Open the resume PDF</a>
   </object>
   {% else %}
-  <p>Contact me for my latest resume.</p>
-  <a class="btn" href="/#contact">Get in touch ↗</a>
+  <div class="empty-state">
+    <p>Contact me for my latest resume.</p>
+    <a class="btn" href="/#contact">Get in touch ↗</a>
+  </div>
   {% endif %}
 </main>
 {% endblock %}

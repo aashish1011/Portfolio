@@ -1,53 +1,53 @@
 <!-- Koda opens only when a visitor activates the robot. -->
 <style>
-    body.portfolio-chat-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
-    .portfolio-chat{position:fixed;right:24px;top:142px;z-index:80;font-family:Manrope,Arial,sans-serif;color:#101114}
-    .portfolio-chat-backdrop{display:none;position:fixed;inset:0;background:#10111455;backdrop-filter:blur(2px)}
+    .home-robot{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+    .walkbot{pointer-events:auto;display:grid;place-items:center;width:62px;height:62px;padding:0;border:1px solid #ffffff2e;border-radius:50%;background:#111411;box-shadow:0 14px 30px -10px #11141188;transition:transform .25s}
+    .walkbot:hover{transform:translateY(-3px)}
+    .walkbot i{display:block;position:relative;width:32px;height:23px;margin-top:4px;border-radius:9px;background:#d3fa62;animation:bob 3s ease-in-out infinite}
+    .walkbot i::before,.walkbot i::after{content:'';position:absolute}
+    .walkbot i::before{left:15px;top:-7px;width:2px;height:7px;background:#d3fa62}
+    .walkbot i::after{left:8px;top:8px;width:4px;height:7px;border-radius:4px;background:#111411;box-shadow:12px 0 #111411}
+    @keyframes bob{50%{transform:translateY(-3px)}}
+    .robot-greeting{pointer-events:auto;cursor:pointer;width:max-content;max-width:calc(100vw - 44px);padding:11px 15px;border:1px solid #dcddd2;border-radius:16px 16px 4px 16px;background:#fdfdf9;box-shadow:0 14px 30px -16px #11141166;font:700 13px Manrope,sans-serif;transition:opacity .3s,visibility .3s}
+    .robot-greeting small{display:block;margin-top:2px;color:#5a6158;font:10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+    .robot-greeting.is-hidden{display:none}
+    body.portfolio-chat-open .home-robot{visibility:hidden}
+    .portfolio-chat{font-family:Manrope,Arial,sans-serif;color:#111411}
+    .portfolio-chat-backdrop{display:none;position:fixed;inset:0;z-index:80}
     .portfolio-chat-backdrop.open{display:block}
-    .portfolio-chat-panel{display:none;position:fixed;left:50%;top:50%;z-index:81;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));height:min(540px,calc(100vh - 64px));padding:0;background:#f4f3ef;border:1px solid #d9d8d2;border-radius:14px;box-shadow:0 22px 55px #10111426;overflow:hidden;flex-direction:column}
-    .portfolio-chat-panel.open{display:flex}
-    .portfolio-chat-head{width:auto;max-width:none;height:auto;margin:0;padding:17px 18px;background:#ebe9e2;border-bottom:1px solid #d9d8d2;display:flex;justify-content:space-between;align-items:center}
-    .portfolio-chat-head strong{font-size:15px;letter-spacing:-.03em}
-    .portfolio-chat-head small{display:block;color:#686b72;font:10px 'DM Mono',monospace;letter-spacing:.04em;margin-top:5px}
-    .portfolio-chat-close{width:30px;height:30px;background:transparent;border:1px solid #d1cfc7;border-radius:50%;color:#101114;font-size:19px;line-height:1;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
-    .portfolio-chat-close:hover,.portfolio-chat-close:focus-visible{background:#d7ff5f;border-color:#101114;transform:rotate(6deg) scale(1.08);box-shadow:0 5px 12px #10111420}
-    .portfolio-chat-close:focus-visible{outline:2px solid #101114;outline-offset:3px}
-    .portfolio-chat-messages{flex:1;min-height:0;overflow-y:auto;padding:17px;display:flex;flex-direction:column;gap:11px}
-    .portfolio-chat-message{width:88%;max-width:88%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal;white-space:normal;line-height:1.6;font-size:13px;padding:11px 13px;border-radius:12px;background:#fff;border:1px solid #e4e2dc;align-self:flex-start}
-    .portfolio-chat-message p{margin:0 0 8px}
+    .portfolio-chat-panel{display:none;position:fixed;right:22px;bottom:22px;z-index:81;width:min(420px,calc(100vw - 24px));height:min(600px,calc(100dvh - 44px));flex-direction:column;overflow:hidden;background:#f4f4ec;border:1px solid #dcddd2;border-radius:24px;box-shadow:0 30px 70px -20px #11141159}
+    .portfolio-chat-panel.open{display:flex;animation:chat-in .25s cubic-bezier(.2,.7,.2,1)}
+    @keyframes chat-in{from{opacity:0;translate:0 16px}}
+    .portfolio-chat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;background:#111411;color:#fff}
+    .portfolio-chat-head strong{font-size:14px}
+    .portfolio-chat-head small{display:block;margin-top:2px;color:#d3fa62;font:10px 'DM Mono',monospace;letter-spacing:.08em}
+    .portfolio-chat-close{flex:none;width:32px;height:32px;border:1px solid #ffffff33;border-radius:50%;background:transparent;color:#fff;font-size:19px;line-height:1;cursor:pointer;transition:background .2s,color .2s}
+    .portfolio-chat-close:hover,.portfolio-chat-close:focus-visible{background:#d3fa62;color:#111411}
+    .portfolio-chat-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:11px;padding:18px}
+    .portfolio-chat-message{max-width:88%;min-width:0;align-self:flex-start;overflow-wrap:anywhere;padding:12px 15px;border:1px solid #e2e3d9;border-radius:18px 18px 18px 6px;background:#fff;font-size:13.5px;line-height:1.6}
+    .portfolio-chat-message p{margin:0 0 8px;color:inherit}
     .portfolio-chat-message p:last-child{margin-bottom:0}
-    .portfolio-chat-message h3,.portfolio-chat-message h4{margin:8px 0 6px;line-height:1.35}
+    .portfolio-chat-message h3,.portfolio-chat-message h4{margin:8px 0 6px;font-size:14px;line-height:1.35;letter-spacing:0}
     .portfolio-chat-message h3:first-child,.portfolio-chat-message h4:first-child{margin-top:0}
     .portfolio-chat-message ul,.portfolio-chat-message ol{margin:6px 0;padding-left:20px}
     .portfolio-chat-message li{margin:3px 0}
-    .portfolio-chat-message table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0;font-size:12px}
-    .portfolio-chat-message th,.portfolio-chat-message td{border:1px solid #d9d8d2;padding:6px 7px;text-align:left;vertical-align:top}
-    .portfolio-chat-message th{background:#ebe9e2}
-    .portfolio-chat-message code{background:#ebe9e2;border-radius:4px;padding:1px 4px}
-    .portfolio-chat-message.user{width:fit-content;max-width:88%;background:#101114;color:#d7ff5f;border-color:#101114;align-self:flex-end}
-    .portfolio-chat-form{display:flex;gap:8px;padding:13px;border-top:1px solid #d9d8d2;background:#f4f3ef}
-    .portfolio-chat-form textarea{min-width:0;flex:1;height:42px;max-height:120px;resize:none;overflow-y:auto;box-sizing:border-box;background:#fff;color:#101114;border:1px solid #d9d8d2;border-radius:21px;padding:11px 14px;outline:none;font:13px Manrope,Arial,sans-serif;line-height:18px}
-    .portfolio-chat-form textarea:focus{border-color:#101114}
-    .portfolio-chat-form button{border:0;border-radius:999px;background:#d7ff5f;color:#101114;padding:0 16px;font:700 12px Manrope,Arial,sans-serif;cursor:pointer}
+    .portfolio-chat-message table{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0;font-size:12px}
+    .portfolio-chat-message th,.portfolio-chat-message td{border:1px solid #dcddd2;padding:6px 7px;text-align:left;vertical-align:top}
+    .portfolio-chat-message th{background:#eef0e6}
+    .portfolio-chat-message code{background:#eef0e6;border-radius:4px;padding:1px 4px}
+    .portfolio-chat-message.user{align-self:flex-end;background:#d3fa62;border-color:#d3fa62;border-radius:18px 18px 6px 18px}
+    .portfolio-chat-form{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid #dcddd2;background:#fdfdf9}
+    .portfolio-chat-form textarea{min-width:0;flex:1;height:42px;max-height:120px;resize:none;overflow-y:auto;padding:11px 16px;border:1px solid #dcddd2;border-radius:21px;background:#fff;outline:none;font:500 14px/18px Manrope,Arial,sans-serif}
+    .portfolio-chat-form textarea:focus{border-color:#111411;box-shadow:0 0 0 3px #d3fa6280}
+    .portfolio-chat-form button{height:42px;padding:0 20px;border:0;border-radius:999px;background:#111411;color:#fff;font:700 13px Manrope,Arial,sans-serif;cursor:pointer}
     .portfolio-chat-form button:disabled{opacity:.55;cursor:wait}
-    .robot-greeting{cursor:pointer!important;background:#f4f3ef!important;color:#101114!important;border:1px solid #d9d8d2!important;border-radius:10px!important;padding:9px 12px!important;font:600 11px Manrope,Arial,sans-serif!important;text-align:left;box-shadow:0 8px 20px #10111418!important}
-    .robot-greeting:after{background:#f4f3ef!important;border-color:#d9d8d2!important}
-    .robot-greeting small{display:block;margin-top:4px;color:#686b72;font:9px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
-    .walkbot{pointer-events:auto!important;cursor:pointer}
-    .walkbot:focus-visible,.robot-greeting:focus-visible{outline:2px solid #101114;outline-offset:4px}
-    .nav{position:relative}
-    .home-robot{position:absolute;top:0;bottom:0;left:50%;width:58px;transform:translateX(-50%);z-index:2;pointer-events:none}
-    .home-robot .walkbot{position:absolute;left:0;right:auto;top:9px;bottom:auto;width:58px;height:54px}
-    .home-robot .robot-greeting{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);pointer-events:auto;transition:opacity .3s ease,visibility .3s ease}
-    .robot-greeting.is-hidden{opacity:0;visibility:hidden;pointer-events:none!important}
-    @media(max-width:800px){
-        .nav .navlinks.open{top:100%;left:-16px;right:-16px}
-        .nav:has(.navlinks.open) .robot-greeting{visibility:hidden;pointer-events:none}
-        .home-robot .walkbot{top:6px}
-    }
     @media(max-width:600px){
-        .portfolio-chat-panel{height:min(540px,calc(100dvh - 32px));width:calc(100vw - 24px)}
-        .home-robot .walkbot{top:8px}
+        body.portfolio-chat-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+        .portfolio-chat-backdrop.open{background:#11141166;backdrop-filter:blur(2px)}
+        .home-robot{right:14px;bottom:14px}
+        .walkbot{width:56px;height:56px}
+        .portfolio-chat-panel{right:12px;bottom:12px;height:min(620px,calc(100dvh - 24px))}
+        .portfolio-chat-form textarea{font-size:16px}
     }
 </style>
 <aside class="portfolio-chat" aria-label="Ask Koda about Aashish's work">
@@ -75,12 +75,12 @@
         const input=form.elements.question;
         let savedScrollY=0;
         const setOpen=open=>{
-            if(open&&!panel.classList.contains('open')){
+            if(open&&!panel.classList.contains('open')&&window.matchMedia('(max-width:600px)').matches){
                 savedScrollY=window.scrollY;
                 document.body.classList.add('portfolio-chat-open');
                 document.body.style.top=`-${savedScrollY}px`;
             }
-            if(!open&&panel.classList.contains('open')){
+            if(!open&&document.body.classList.contains('portfolio-chat-open')){
                 document.body.classList.remove('portfolio-chat-open');
                 document.body.style.removeProperty('top');
                 window.scrollTo({top:savedScrollY,behavior:'instant'});
@@ -88,6 +88,7 @@
             panel.classList.toggle('open',open);
             backdrop.classList.toggle('open',open);
             toggle.setAttribute('aria-expanded',String(open));
+            document.querySelector('.home-robot').style.visibility=open?'hidden':'';
             if(open){
                 greeting?.classList.add('is-hidden');
                 input.focus();

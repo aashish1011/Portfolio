@@ -1,67 +1,62 @@
-{% macro controls(track, label) %}
-<div class="gallery-controls" hidden>
-  <button type="button" data-direction="-1" aria-controls="{{ track }}" aria-label="Previous {{ label }}">←</button>
-  <button type="button" data-direction="1" aria-controls="{{ track }}" aria-label="Next {{ label }}">→</button>
-</div>
-{% endmacro %}
-
 {% if content.skills %}
-<section id="skills" class="showcase" data-gallery aria-labelledby="skills-heading">
+<section id="skills" class="section" aria-labelledby="skills-heading">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="section-title" id="skills-heading">Skills</h2>
-      {{ controls('skills-track', 'skills') }}
+      <div><span class="eyebrow">Toolkit</span><h2 id="skills-heading">Skills I <em>use.</em></h2></div>
     </div>
-    <div class="gallery-track skill-track" id="skills-track" tabindex="0" role="group" aria-label="Skills cards">
+    <div class="skill-grid">
       {% for skill in content.skills %}
-      <article class="gallery-card skill-tile">
+      <article class="skill-tile">
         <div class="skill-media" aria-hidden="true">
           {% if skill.image %}
           <img src="{{ skill.image }}" alt="" loading="lazy">
           {% endif %}
-          <span class="skill-symbol" data-skill="{{ skill.title|lower }}">{{ skill.title[:2]|upper }}</span>
+          <span class="skill-symbol">{{ skill.title if skill.title|length <= 3 else skill.title[:2]|upper }}</span>
         </div>
-        <h3>{{ skill.title }}</h3>
+        <h3>{{ skill.title }}{% if skill.category %}<small>{{ skill.category }}</small>{% endif %}</h3>
       </article>
       {% endfor %}
     </div>
   </div>
 </section>
-
 {% endif %}
 {% if content.projects %}
-<section id="projects" class="showcase" data-gallery aria-labelledby="projects-heading">
+<section id="projects" class="section" aria-labelledby="projects-heading">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="section-title" id="projects-heading">Projects</h2>
-      {{ controls('projects-track', 'projects') }}
+      <div><span class="eyebrow">Selected work</span><h2 id="projects-heading">Projects I’ve <em>built.</em></h2></div>
     </div>
-    <div class="gallery-track project-track" id="projects-track" tabindex="0" role="group" aria-label="Project cards">
+    <div class="project-grid">
       {% for project in content.projects %}
-      <article class="gallery-card project-tile">
-        <h3>{{ project.title }}</h3>
+      <article class="project-tile">
         {% if project.screenshot %}
-        <div class="gallery-media project-media">
-          <img src="{{ project.screenshot }}" alt="Screenshot of {{ project.title }}" loading="lazy">
-        </div>
+        <a class="project-media" href="{{ url_for('project_detail', index=loop.index0) }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ project.screenshot }}" alt="" loading="lazy">
+        </a>
         {% else %}
-        <div class="gallery-media project-media artwork" aria-hidden="true"><i></i></div>
+        <a class="project-media artwork art-{{ loop.index0 % 4 + 1 }}" href="{{ url_for('project_detail', index=loop.index0) }}" tabindex="-1" aria-hidden="true">
+          <b>{% for word in project.title.split()[:2] %}{{ word[0]|upper }}{% endfor %}</b>
+        </a>
         {% endif %}
-        {% if project.summary or project.description %}
-        <p>{{ project.summary or project.description }}</p>
-        {% endif %}
-        {% if project.tech %}
-        <div class="project-tags">
-          {% for tag in project.tech.split(',') if tag.strip() %}<span>{{ tag.strip() }}</span>{% endfor %}
-        </div>
-        {% endif %}
-        <div class="project-actions">
-          <a href="{{ url_for('project_detail', index=loop.index0) }}">Case study ↗</a>
-          {% if project.github %}
-          <a href="{{ project.github }}" target="_blank" rel="noreferrer">GitHub ↗</a>
-          {% elif project.link %}
-          <a href="{{ project.link }}" target="_blank" rel="noreferrer">Live demo ↗</a>
+        <div class="project-body">
+          {% if project.label %}<span class="project-kicker">{{ project.label }}</span>{% endif %}
+          <h3>{{ project.title }}</h3>
+          {% if project.summary or project.description %}
+          <p>{{ project.summary or project.description }}</p>
           {% endif %}
+          {% if project.tech %}
+          <div class="project-tags">
+            {% for tag in project.tech.split(',') if tag.strip() %}<span>{{ tag.strip() }}</span>{% endfor %}
+          </div>
+          {% endif %}
+          <div class="project-actions">
+            <a class="btn" href="{{ url_for('project_detail', index=loop.index0) }}">Case study ↗</a>
+            {% if project.github %}
+            <a class="btn outline" href="{{ project.github }}" target="_blank" rel="noreferrer">GitHub ↗</a>
+            {% elif project.link %}
+            <a class="btn outline" href="{{ project.link }}" target="_blank" rel="noreferrer">Live demo ↗</a>
+            {% endif %}
+          </div>
         </div>
       </article>
       {% endfor %}
