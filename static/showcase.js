@@ -1,22 +1,32 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const section = document.querySelector('#skills');
-  const track = section?.querySelector('.unified-grid');
-  const previous = section?.querySelector('.gallery-prev');
-  const next = section?.querySelector('.gallery-next');
-  if (!track || !previous || !next) return;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const updateControls = () => {
+for (const gallery of document.querySelectorAll('[data-gallery]')) {
+  const track = gallery.querySelector('.gallery-track');
+  if (!track) continue;
+
+  const controls = gallery.querySelector('.gallery-controls');
+  const [previous, next] = controls.querySelectorAll('button');
+
+  function updateControls() {
+    const remaining = track.scrollWidth - track.clientWidth;
+    controls.hidden = remaining <= 1;
     previous.disabled = track.scrollLeft <= 1;
-    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
-  };
-  const slide = (direction) => {
-    const card = track.querySelector('.unified-card');
-    const gap = parseFloat(getComputedStyle(track).gap) || 0;
-    track.scrollBy({ left: direction * ((card?.getBoundingClientRect().width || track.clientWidth) + gap), behavior: 'smooth' });
-  };
-  previous.addEventListener('click', () => slide(-1));
-  next.addEventListener('click', () => slide(1));
+    next.disabled = track.scrollLeft >= remaining - 1;
+  }
+
+  for (const button of [previous, next]) {
+    button.addEventListener('click', () => {
+      const cardWidth = track.firstElementChild.getBoundingClientRect().width;
+      const gap = parseFloat(getComputedStyle(track).columnGap);
+      track.scrollBy({
+        left: Number(button.dataset.direction) * (cardWidth + gap),
+        behavior: reducedMotion.matches ? 'instant' : 'smooth',
+      });
+    });
+  }
+
   track.addEventListener('scroll', updateControls, { passive: true });
-  window.addEventListener('resize', updateControls);
+  const observer = new ResizeObserver(updateControls);
+  observer.observe(track);
   updateControls();
-});
+}
