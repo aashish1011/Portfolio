@@ -2,7 +2,7 @@
 <style>
     body.portfolio-chat-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     .portfolio-chat{position:fixed;right:24px;top:142px;z-index:80;font-family:Manrope,Arial,sans-serif;color:#101114}
-    .portfolio-chat-toggle{display:none;position:fixed;right:18px;bottom:18px;border:1px solid #101114;background:#d7ff5f;color:#101114;border-radius:50%;width:52px;height:52px;align-items:center;justify-content:center;font-size:27px;cursor:pointer;box-shadow:0 8px 24px #10111428}
+    .portfolio-chat-toggle{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);border:1px solid #101114;background:#d7ff5f;color:#101114;border-radius:50%;width:44px;height:44px;align-items:center;justify-content:center;font-size:27px;cursor:pointer;box-shadow:0 8px 24px #10111428}
     .portfolio-chat-backdrop{display:none;position:fixed;inset:0;background:#10111455;backdrop-filter:blur(2px)}
     .portfolio-chat-backdrop.open{display:block}
     .portfolio-chat-panel{display:none;position:fixed;left:50%;top:50%;z-index:81;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));height:min(540px,calc(100vh - 64px));padding:0;background:#f4f3ef;border:1px solid #d9d8d2;border-radius:14px;box-shadow:0 22px 55px #10111426;overflow:hidden;flex-direction:column}
@@ -36,10 +36,20 @@
     .robot-greeting small{display:block;margin-top:4px;color:#686b72;font:9px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
     .walkbot{pointer-events:auto!important;cursor:pointer}
     .walkbot:focus-visible,.robot-greeting:focus-visible,.portfolio-chat-toggle:focus-visible{outline:2px solid #101114;outline-offset:4px}
-    .walkbot{left:auto!important;right:18px!important;top:auto!important;bottom:18px!important;width:58px!important;height:88px!important;z-index:60!important;transform-origin:bottom right!important;animation:robotFloat 2.4s ease-in-out infinite!important}
-    .robot-greeting{top:auto!important;right:82px!important;bottom:56px!important;z-index:59!important;transition:opacity .3s ease,visibility .3s ease}
+    .nav{position:relative}
+    .home-robot{position:absolute;top:0;bottom:0;left:50%;width:58px;transform:translateX(-50%);z-index:2;pointer-events:none}
+    .home-robot .walkbot{position:absolute;left:0;right:auto;top:9px;bottom:auto;width:58px;height:88px;transform-origin:top center}
+    .home-robot .robot-greeting{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);pointer-events:auto;transition:opacity .3s ease,visibility .3s ease}
     .robot-greeting.is-hidden{opacity:0;visibility:hidden;pointer-events:none!important}
-    @media(max-width:600px){.portfolio-chat{right:12px;top:auto;bottom:12px}.portfolio-chat-panel{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);height:min(540px,calc(100dvh - 32px));width:calc(100vw - 24px)}.walkbot{right:12px!important;bottom:12px!important;transform:scale(.62)!important;animation:robotFloatMobile 2.4s ease-in-out infinite!important}.robot-greeting{top:auto!important;right:68px!important;bottom:35px!important;font-size:10px!important;padding:8px 10px!important}.portfolio-chat-toggle{right:12px;bottom:12px}}
+    @media(max-width:800px){
+        .nav .navlinks.open{top:100%;left:-16px;right:-16px}
+        .nav:has(.navlinks.open) .robot-greeting{visibility:hidden;pointer-events:none}
+        .home-robot .walkbot{top:6px}
+    }
+    @media(max-width:600px){
+        .portfolio-chat-panel{height:min(540px,calc(100dvh - 32px));width:calc(100vw - 24px)}
+        .home-robot .walkbot{top:8px}
+    }
 </style>
 <aside class="portfolio-chat" aria-label="Ask Koda about Aashish's work">
     <div class="portfolio-chat-backdrop" aria-hidden="true"></div>
@@ -155,7 +165,9 @@
             element.innerHTML=html;
         };
         if(greeting){
-            const text=greeting.textContent.trim()||'Namaste';
+            const hour=new Date().getHours();
+            const period=hour<12?'morning':hour<17?'afternoon':hour<21?'evening':'night';
+            const text=`Namaste, good ${period}`;
             greeting.textContent=text;
             const hint=document.createElement('small');hint.textContent='Chat with me ↗';greeting.appendChild(hint);
             greeting.setAttribute('role','button');greeting.setAttribute('tabindex','0');greeting.setAttribute('aria-label','Namaste. Chat with Koda.');
