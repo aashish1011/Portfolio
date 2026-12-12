@@ -25,3 +25,12 @@
 .gallery-controls button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 800px) { #skills .wrap, #projects .wrap { width: calc(100% - 32px); } #skills .unified-grid, #projects .unified-grid { gap: 16px !important; } #skills .unified-card, #projects .unified-card.project-card { flex-basis: min(78vw, 340px); } }
 @media (prefers-reduced-motion: reduce) { #skills .unified-card .visual, #projects .project-card .visual { transition: none !important; } }
+
+/* Give every gallery item its own light card against the charcoal sections. */
+#skills .unified-card, #projects .unified-card.project-card { background: #f7f7f4 !important; color: #101114 !important; padding: 14px 14px 18px !important; border-radius: 20px !important; }
+#skills .unified-card:hover, #projects .unified-card.project-card:hover { background: #fff !important; }
+#skills .unified-card .visual, #projects .unified-card.project-card .visual { margin-bottom: 16px !important; border-radius: 12px !important; }
+#skills .unified-card small, #projects .unified-card small { color: #73767c !important; }
+#skills .unified-card h3, #projects .unified-card.project-card h3 { color: #101114 !important; }
+#skills .unified-card p, #projects .unified-card.project-card p { color: #555960 !important; }
+#projects .project-card .arrow { color: #101114 !important; }
