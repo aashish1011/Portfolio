@@ -13,15 +13,7 @@
 {% endmacro %}
 
 {% macro skill_fields(item) %}
-{{ field('title', 'Name', item.title, 'e.g. Data analysis', required=true) }}
-<label><span>Group</span>
-  <select name="category">
-    <option value="">No group</option>
-    {% set groups = ['Languages', 'Data/ML', 'Web', 'Tools'] %}
-    {% if item.category and item.category not in groups %}<option selected>{{ item.category }}</option>{% endif %}
-    {% for group in groups %}<option{% if item.category == group %} selected{% endif %}>{{ group }}</option>{% endfor %}
-  </select>
-</label>
+{{ field('title', 'Name', item.title, 'e.g. Data analysis', required=true, wide=true) }}
 {{ field('image', 'Icon URL', item.image, '/static/images/python.svg', wide=true, hint='Optional. Without an icon the card shows the first two letters.') }}
 {{ area('description', 'Description', item.description, 'A short, useful description') }}
 {% endmacro %}
@@ -214,7 +206,7 @@ textarea{min-height:88px;resize:vertical}
         <details class="item" name="editor">
           <summary>
             <span class="thumb icon">{% if item.image %}<img src="{{ item.image }}" alt="">{% else %}{{ item.title[:2]|upper }}{% endif %}</span>
-            <span><strong>{{ item.title }}</strong><span class="tags">{{ item.category or 'No group' }}</span></span>
+            <span><strong>{{ item.title }}</strong></span>
             <span class="toggle"></span>
           </summary>
           <div class="item-body">
