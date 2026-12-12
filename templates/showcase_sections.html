@@ -15,12 +15,13 @@
     <div class="gallery-track skill-track" id="skills-track" tabindex="0" role="group" aria-label="Skills cards">
       {% for skill in content.skills %}
       <article class="gallery-card skill-tile">
+        <div class="skill-media" aria-hidden="true">
+          {% if skill.image %}
+          <img src="{{ skill.image }}" alt="" loading="lazy">
+          {% endif %}
+          <span class="skill-symbol" data-skill="{{ skill.title|lower }}">{{ skill.title[:2]|upper }}</span>
+        </div>
         <h3>{{ skill.title }}</h3>
-        {% if skill.image %}
-        <div class="gallery-media skill-media"><img src="{{ skill.image }}" alt="" loading="lazy"></div>
-        {% else %}
-        <div class="gallery-media skill-media artwork" aria-hidden="true"><i></i></div>
-        {% endif %}
       </article>
       {% endfor %}
     </div>

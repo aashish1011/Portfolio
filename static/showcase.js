@@ -1,5 +1,10 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+for (const image of document.querySelectorAll('.skill-media img')) {
+  image.addEventListener('error', () => image.remove(), { once: true });
+  if (image.complete && !image.naturalWidth) image.remove();
+}
+
 for (const gallery of document.querySelectorAll('[data-gallery]')) {
   const track = gallery.querySelector('.gallery-track');
   if (!track) continue;

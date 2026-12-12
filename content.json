@@ -1,10 +1,10 @@
 {
   "skills": [
-    {"title":"Python", "category":"Languages"},
+    {"title":"Python", "image":"/static/images/python.svg", "category":"Languages"},
     {"title":"Data analysis", "category":"Data/ML"},
-    {"title":"Machine learning", "category":"Data/ML"},
+    {"title":"Machine learning", "image":"/static/images/scikitlearn.svg", "category":"Data/ML"},
     {"title":"SQL", "category":"Languages"},
-    {"title":"Flask", "category":"Web"},
+    {"title":"Flask", "image":"/static/images/flask.svg", "category":"Web"},
     {"title":"Excel", "category":"Tools"}
   ],
   "projects": [
